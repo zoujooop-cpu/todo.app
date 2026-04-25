@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formulaire utilisateur</title>
+  <link rel="stylesheet" href="Exercice2.css">
+</head>
+
+<body>
+
+
+
+<form id="monFormulaire">
+  <h2>Formulaire</h2>
+  <!-- Nom -->
+  <label for="nom">Nom :</label>
+  <input type="text" id="nom"><br><br>
+
+  <!-- Âge -->
+  <label for="age">Âge :</label>
+  <input type="number" id="age"><br><br>
+
+  <!-- Sexe -->
+  <label>Sexe :</label>
+  <input type="radio" name="sexe" value="Homme"> Homme
+  <input type="radio"  name="sexe" value="Femme"> Femme
+  <input type="radio" name="sexe" value="Autres"> Autres 
+  <br><br>
+
+  <!-- Loisirs -->
+  <label>Loisirs :</label><br>
+  <input type="checkbox" value="Sport" class="loisir"> Sport
+  <input type="checkbox" value="Musique" class="loisir"> Musique
+  <input type="checkbox" value="Lecture" class="loisir"> Lecture
+  <input type="checkbox" value="Danse" class="loisir"> Danse
+  <br><br>
+
+  <!-- Pays -->
+  <label>Pays :</label><br>
+  <select id="pays">
+    <option value="">--Choisir--</option>
+    <option value="Sénégal">Sénégal</option>
+    <option value="France">France</option>
+    <option value="Maroc">Maroc</option>
+    <option value="Madagascar">Madagascar</option>
+    <option value="Ghana">Ghana</option>
+  </select>
+  <br><br>
+
+  <!-- Commentaire -->
+  <label>Commentaire :</label><br>
+  <textarea cols="40" id="commentaire" placeholder="veillez saisir des informations complémentaires "></textarea>
+  <br><br>
+
+  <button type="button" onclick="envoyer()">Envoyer</button>
+
+</form>
+
+<hr>
+
+<h3>Résultat :</h3>
+<div id="resultat"></div>
+
+<script src="Exercice2.js"></script>
+
+</body>
+</html>

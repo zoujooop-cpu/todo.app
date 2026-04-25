@@ -1,0 +1,44 @@
+ .carte {
+      width: 250px;
+      padding: 20px;
+      border-radius: 10px;
+      background-color: #e6cccc;
+      text-align: center;
+      transition: 0.6s;
+      margin: 50px auto;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Effet au survol */
+    .carte:hover {
+      background-color: #8421217c;
+      color:whitesmoke;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 15px;
+      background-color: #dc4483;
+      color: rgb(255, 255, 255);
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #555;
+    }
+    .notif {
+    display: none;
+    margin-top: 15px;
+    padding: 10px;
+    background-color: #4CAF50;
+    color: white;
+    border-radius: 5px;
+    }
+    footer {
+      border:none;
+      border-radius: 15 px;
+      background-color: #dc4483;
+      text-align: center;
+    }
