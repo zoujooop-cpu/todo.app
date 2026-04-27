@@ -1,0 +1,26 @@
+/* style.css */
+
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  margin-top: 80px;
+}
+
+h1 {
+  font-size: 2rem;
+  color: #333333;        /* couleur par défaut */
+}
+
+button {
+  padding: 10px 24px;
+  font-size: 1rem;
+  cursor: pointer;
+  border: 1px solid #888;
+  border-radius: 6px;
+  background: white;
+}
+
+/* Classe CSS ajoutée par JavaScript */
+.titre-change {
+  color: #e74c3c;        /* rouge quand cliqué */
+}

@@ -1,0 +1,19 @@
+<!-- Structure de la page -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Exercice 1</title>
+  <link rel="stylesheet" href="EXERCICE1.CSS">
+</head>
+<body>
+
+  <!-- Le titre avec un id pour le cibler en JS -->
+  <h1 id="monTitre">Bonjour !</h1>
+
+  <!-- Le bouton qui déclenche la fonction -->
+  <button onclick="changerTexte()">Cliquer ici</button>
+
+  <script src="EXERCICE1.JS"></script>
+</body>
+</html>
