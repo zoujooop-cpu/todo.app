@@ -1,14 +1,18 @@
 <html lang="fr">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TO DO LIST</title>
+  <link rel="stylesheet" href="style.css">
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
-
-<body class="min-h-screen bg-[#0a0a0f] text-white flex items-center justify-center p-6">
+<!--
+  ✅ FIX : suppression des classes Tailwind bg-[#0a0a0f] et text-white sur <body>
+  car elles écrasaient les variables CSS du mode clair.
+  La couleur de fond et le texte sont maintenant gérés par style.css via var(--bg) et var(--txt).
+-->
+<body class="min-h-screen flex items-center justify-center p-6">
 
   <!-- Fond décoratif -->
   <div class="fixed inset-0 pointer-events-none -z-10">
@@ -18,34 +22,52 @@
          style="background:radial-gradient(circle,rgba(168,85,247,0.10),transparent 70%)"></div>
   </div>
 
-
   <div class="w-full max-w-md space-y-4">
 
     <!-- Header -->
-    <div class="text-center mb-6">
+    <div class="mb-6 flex items-center justify-between">
       <h1 class="text-3xl font-extrabold tracking-tight">
         Todo<span class="text-indigo-400">.</span><span class="text-white/60">App</span>
       </h1>
+
+      <!-- Menu -->
+      <div class="menu-wrap" id="menuWrap">
+        <button class="menu-btn" id="menuBtn">
+          <div class="hbg" id="hbg"><span></span><span></span><span></span></div>
+          Menu
+        </button>
+        <div class="dropdown" id="dropdown">
+
+          <div class="d-section">Mode d'affichage</div>
+          <div class="toggle-mode">
+            <span id="modeLabel">Mode sombre</span>
+            <button class="mode-switch" id="modeSwitch">
+              <div class="mode-knob"></div>
+            </button>
+          </div>
+
+        </div>
+      </div>
     </div>
 
-
     <!-- Utilisateurs -->
-    <div class="rounded-3xl border border-white/8 bg-white/[0.05] p-8 space-y-6">
+    <div class="rounded-3xl border p-8 space-y-6 section-card">
       <h2 class="text-sm font-bold uppercase tracking-widest text-indigo-300/80">Utilisateurs</h2>
       <div class="flex gap-2">
         <input type="text" id="userName" placeholder="Nom et prénom..."
-          class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/20 focus:border-indigo-500/50 focus:outline-none transition-all" />
+          class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm placeholder-white/20 focus:border-indigo-500/50 focus:outline-none transition-all" />
         <button id="addUserBtn"
           class="bg-indigo-500 hover:bg-indigo-400 active:scale-95 transition-all rounded-xl px-4 py-2.5 text-sm font-bold text-white">
           + Ajouter
         </button>
       </div>
+      <!-- ✅ FIX : ajout de l'élément userErr manquant -->
+      <p id="userErr" class="text-xs text-red-400 -mt-2"></p>
       <ul id="userList" class="space-y-2 max-h-44 overflow-y-auto"></ul>
     </div>
 
-
     <!-- Tâches -->
-    <div class="rounded-3xl border border-white/8 bg-white/[0.03] p-8 space-y-6">
+    <div class="rounded-3xl border p-8 space-y-6 section-card">
       <h2 class="text-sm font-bold uppercase tracking-widest text-purple-300/80">Tâches</h2>
       <select id="userSelect"
         class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white/60 focus:border-purple-500/50 focus:outline-none transition-all appearance-none cursor-pointer">
@@ -53,188 +75,19 @@
       </select>
       <div class="flex gap-2">
         <input type="text" id="taskTitle" placeholder="Nouvelle tâche..."
-          class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/20 focus:border-purple-500/50 focus:outline-none transition-all" />
+          class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm placeholder-white/20 focus:border-purple-500/50 focus:outline-none transition-all" />
         <button id="addTaskBtn"
           class="bg-purple-500 hover:bg-purple-400 active:scale-95 transition-all rounded-xl px-4 py-2.5 text-sm font-bold text-white">
           + Ajouter
         </button>
       </div>
+      <!-- ✅ FIX : ajout de l'élément taskErr manquant -->
+      <p id="taskErr" class="text-xs text-red-400 -mt-2"></p>
       <ul id="taskList" class="space-y-2 max-h-56 overflow-y-auto"></ul>
     </div>
 
   </div>
 
-
-
-  <script>
-    // ─── DONNÉES ──────────────────────────────────────────────────────
-    // Pas de classe App, pas de this — juste des variables globales
-    let users = JSON.parse(localStorage.getItem("users")) || [];
-    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
-
-
-    // ─── ÉLÉMENTS DOM ────────────────────────────────────────────────
-    const userNameInput  = document.getElementById("userName");
-    const addUserBtn     = document.getElementById("addUserBtn");
-    const userList       = document.getElementById("userList");
-    const taskTitleInput = document.getElementById("taskTitle");
-    const userSelect     = document.getElementById("userSelect");
-    const addTaskBtn     = document.getElementById("addTaskBtn");
-    const taskList       = document.getElementById("taskList");
-
-
-    // ─── SAUVEGARDE ──────────────────────────────────────────────────
-    function save() {
-      localStorage.setItem("users", JSON.stringify(users));
-      localStorage.setItem("tasks", JSON.stringify(tasks));
-    }
-
-
-    // ─── UTILISATEURS ────────────────────────────────────────────────
-    function addUser() {
-      const name = userNameInput.value.trim();
-      if (!name) return;
-      users.push({ id: crypto.randomUUID(), name: name, archived: false });
-      save();
-      render();
-      userNameInput.value = "";
-    }
-
-
-    function updateUser(id) {
-      const newName = prompt("Nouveau nom ?");
-      if (!newName) return;
-      users = users.map(u => {
-        if (u.id === id) u.name = newName;
-        return u;
-      });
-      save();
-      render();
-    }
-
-
-    function archiveUser(id) {
-      users = users.map(u => {
-        if (u.id === id) u.archived = true;
-        return u;
-      });
-      save();
-      render();
-    }
-
-
-    // ─── TÂCHES ──────────────────────────────────────────────────────
-    function addTask() {
-      const title  = taskTitleInput.value.trim();
-      const userId = userSelect.value;
-      if (!title || !userId) return;
-      tasks.push({ id: crypto.randomUUID(), title: title, userId: userId, completed: false });
-      save();
-      render();
-      taskTitleInput.value = "";
-    }
-
-
-    function deleteTask(id) {
-      tasks = tasks.filter(t => t.id !== id);
-      save();
-      render();
-    }
-
-
-    function toggleTask(id) {
-      tasks = tasks.map(t => {
-        if (t.id === id) t.completed = !t.completed;
-        return t;
-      });
-      save();
-      render();
-    }
-
-
-    // ─── DÉLÉGATION D'ÉVÉNEMENTS ─────────────────────────────────────
-    userList.addEventListener("click", function(e) {
-      const btn = e.target.closest("button[data-id]");
-      if (!btn) return;
-      const id = btn.dataset.id;
-      if (btn.dataset.action === "edit")    updateUser(id);
-      if (btn.dataset.action === "archive") archiveUser(id);
-    });
-
-
-    taskList.addEventListener("click", function(e) {
-      const btn = e.target.closest("button[data-id]");
-      if (!btn) return;
-      const id = btn.dataset.id;
-      if (btn.dataset.action === "toggle") toggleTask(id);
-      if (btn.dataset.action === "delete") deleteTask(id);
-    });
-
-
-    addUserBtn.addEventListener("click", addUser);
-    addTaskBtn.addEventListener("click", addTask);
-    userNameInput.addEventListener("keydown", e => { if (e.key === "Enter") addUser(); });
-    taskTitleInput.addEventListener("keydown", e => { if (e.key === "Enter") addTask(); });
-
-
-    // ─── RENDU ───────────────────────────────────────────────────────
-    function render() {
-      userList.innerHTML   = "";
-      userSelect.innerHTML = '<option value="">— Choisir un utilisateur —</option>';
-      taskList.innerHTML   = "";
-
-      users.filter(u => !u.archived).forEach(function(user) {
-        const li = document.createElement("li");
-        li.className = "flex items-center justify-between rounded-xl px-3 py-2.5 border border-white/6 bg-white/[0.02] hover:bg-white/[0.04] transition-all group";
-        li.innerHTML = `
-          <span class="text-sm font-medium text-white/80 flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-bold flex items-center justify-center">
-              ${user.name.slice(0, 2).toUpperCase()}
-            </span>
-            ${user.name}
-          </span>
-          <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button data-id="${user.id}" data-action="edit"
-              class="w-7 h-7 rounded-lg bg-white/5 hover:bg-indigo-500/20 text-white/40 hover:text-indigo-300 transition-all">✏️</button>
-            <button data-id="${user.id}" data-action="archive"
-              class="w-7 h-7 rounded-lg bg-white/5 hover:bg-red-500/20 text-white/40 hover:text-red-300 transition-all">×</button>
-          </div>`;
-        userList.appendChild(li);
-
-        const opt = document.createElement("option");
-        opt.value = user.id;
-        opt.textContent = user.name;
-        userSelect.appendChild(opt);
-      });
-
-      tasks.forEach(function(task) {
-        const user = users.find(u => u.id === task.userId);
-        const li   = document.createElement("li");
-        li.className = "flex items-center gap-3 rounded-xl px-3 py-3 border border-white/6 bg-white/[0.02] hover:bg-white/[0.04] transition-all group";
-        li.innerHTML = `
-          <button data-id="${task.id}" data-action="toggle"
-            class="shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all
-            ${task.completed ? "bg-purple-500 border-purple-500" : "border-white/20 hover:border-purple-400"}">
-            ${task.completed ? "✓" : ""}
-          </button>
-          <div class="flex-1 min-w-0">
-            <p class="text-sm font-medium truncate ${task.completed ? "line-through opacity-40" : "text-white/85"}">
-              ${task.title}
-            </p>
-            <p class="text-xs text-white/25 font-mono">${user ? user.name : "?"}</p>
-          </div>
-          <button data-id="${task.id}" data-action="delete"
-            class="opacity-0 group-hover:opacity-100 w-6 h-6 rounded-lg bg-white/5 hover:bg-red-500/20 text-white/30 hover:text-red-300 transition-all text-xs">
-            ×
-          </button>`;
-        taskList.appendChild(li);
-      });
-    }
-
-    // ─── DÉMARRAGE ───────────────────────────────────────────────────
-    render();
-  </script>
-
-
+  <script src="mini_projet.js"></script>
 </body>
 </html>

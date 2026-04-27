@@ -21,9 +21,16 @@ class Task {
 
 class App {
   constructor() {
+    // ─── Mode clair/sombre ─────────────────────────────────────────
+    this.lightMode  = localStorage.getItem('td_light') === '1';
+    this.modeSwitch = document.getElementById('modeSwitch');
+    this.modeLabel  = document.getElementById('modeLabel');
+
+    // ─── Données ───────────────────────────────────────────────────
     this.users = JSON.parse(localStorage.getItem("users") || "[]");
     this.tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
 
+    // ─── Éléments DOM ──────────────────────────────────────────────
     this.userNameInput  = document.getElementById("userName");
     this.addUserBtn     = document.getElementById("addUserBtn");
     this.userList       = document.getElementById("userList");
@@ -40,14 +47,51 @@ class App {
   // ─── INIT ──────────────────────────────────────────────────────────
 
   init() {
+    //  pour le mode sombre /claire 
+    this.applyMode();
+    this.modeSwitch.addEventListener('click', () => this.toggleMode());
+
     this.addUserBtn.addEventListener("click", () => this.addUser());
     this.addTaskBtn.addEventListener("click", () => this.addTask());
     this.userList.addEventListener("click",   e => this.handleUser(e));
     this.taskList.addEventListener("click",   e => this.handleTask(e));
-    // ✅ Support de la touche Entrée
+
     this.userNameInput.addEventListener("keydown",  e => e.key === "Enter" && this.addUser());
     this.taskTitleInput.addEventListener("keydown", e => e.key === "Enter" && this.addTask());
+
+    // ─── Menu ouverture / fermeture ────────────────────────────────
+    const menuBtn  = document.getElementById('menuBtn');
+    const dropdown = document.getElementById('dropdown');
+    const hbg      = document.getElementById('hbg');
+
+    menuBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      dropdown.classList.toggle('open');
+      hbg.classList.toggle('open');
+    });
+    document.addEventListener('click', e => {
+      if (!document.getElementById('menuWrap').contains(e.target)) {
+        dropdown.classList.remove('open');
+        hbg.classList.remove('open');
+      }
+    });
+
     this.render();
+  }
+
+  // ─── MODE CLAIR / SOMBRE ───────────────────────────────────────────
+
+  // ✅ FIX : méthodes correctement placées DANS la classe
+  toggleMode() {
+    this.lightMode = !this.lightMode;
+    localStorage.setItem('td_light', this.lightMode ? '1' : '0');
+    this.applyMode();
+  }
+
+  applyMode() {
+    document.body.classList.toggle('light', this.lightMode);
+    this.modeSwitch.classList.toggle('on', this.lightMode);
+    this.modeLabel.textContent = this.lightMode ? 'Mode clair' : 'Mode sombre';
   }
 
   // ─── USERS ─────────────────────────────────────────────────────────
@@ -59,7 +103,6 @@ class App {
       return;
     }
     this.userErr.textContent = "";
-    // ✅ Spread au lieu de push pour rester immutable
     this.users = [...this.users, new User(name)];
     this.save();
     this.render();
@@ -85,18 +128,17 @@ class App {
     li.innerHTML = "";
     const inp = document.createElement("input");
     inp.value = user.name;
-    // ✅ Édition inline — plus de prompt() bloquant
     inp.addEventListener("keydown", e => {
       if (e.key === "Enter")  this.saveEditUser(id);
       if (e.key === "Escape") this.render();
     });
 
-    const saveBtn   = document.createElement("button");
-    saveBtn.textContent = "Enregistrer";
-    saveBtn.className   = "save";
-    saveBtn.dataset.id  = id;
+    const saveBtn         = document.createElement("button");
+    saveBtn.textContent   = "Enregistrer";
+    saveBtn.className     = "save";
+    saveBtn.dataset.id    = id;
 
-    const cancelBtn = document.createElement("button");
+    const cancelBtn       = document.createElement("button");
     cancelBtn.textContent = "Annuler";
     cancelBtn.className   = "cancel";
     cancelBtn.dataset.id  = id;
@@ -106,18 +148,16 @@ class App {
   }
 
   saveEditUser(id) {
-    const li  = this.userList.querySelector(`[data-li="${id}"]`);
-    const inp = li && li.querySelector("input");
+    const li      = this.userList.querySelector(`[data-li="${id}"]`);
+    const inp     = li && li.querySelector("input");
     const newName = inp && inp.value.trim();
     if (!newName) return;
-    // ✅ FIX: spread — pas de mutation directe dans .map()
     this.users = this.users.map(u => u.id === id ? { ...u, name: newName } : u);
     this.save();
     this.render();
   }
 
   archiveUser(id) {
-    // ✅ FIX: spread — pas de mutation directe dans .map()
     this.users = this.users.map(u => u.id === id ? { ...u, archived: true } : u);
     this.save();
     this.render();
@@ -134,9 +174,8 @@ class App {
   addTask() {
     const title  = this.taskTitleInput.value.trim();
     const userId = this.userSelect.value;
-    // ✅ FIX: guard sur userId vide (liste d'utilisateurs vide)
     if (!title)  { this.taskErr.textContent = "Le titre ne peut pas être vide."; return; }
-    if (!userId) { this.taskErr.textContent = "Aucun utilisateur disponible."; return; }
+    if (!userId) { this.taskErr.textContent = "Aucun utilisateur disponible.";   return; }
     this.taskErr.textContent = "";
     this.tasks = [...this.tasks, new Task(title, userId)];
     this.save();
@@ -159,7 +198,6 @@ class App {
   }
 
   toggleTask(id) {
-    // ✅ FIX: spread — pas de mutation directe dans .map()
     this.tasks = this.tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
     this.save();
     this.render();
@@ -182,25 +220,21 @@ class App {
     const activeUsers   = this.users.filter(u => !u.archived);
     const archivedUsers = this.users.filter(u =>  u.archived);
 
-    // Utilisateurs actifs
     activeUsers.forEach(user => {
       const li = document.createElement("li");
       li.dataset.li = user.id;
-
-      const name = document.createElement("span");
-      name.textContent = user.name;
-
-      const editBtn = document.createElement("button");
-      editBtn.textContent = "éditer";
-      editBtn.className   = "edit";
-      editBtn.dataset.id  = user.id;
-
-      const archBtn = document.createElement("button");
-      archBtn.textContent = "archiver";
-      archBtn.className   = "archive";
-      archBtn.dataset.id  = user.id;
-
-      li.append(name, " ", editBtn, " ", archBtn);
+      li.className  = "flex items-center justify-between rounded-xl px-3 py-2.5 border border-white/6 bg-white/[0.02] hover:bg-white/[0.04] transition-all group";
+      li.innerHTML  = `
+        <span class="text-sm font-medium flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-bold flex items-center justify-center">
+            ${user.name.slice(0, 2).toUpperCase()}
+          </span>
+          ${user.name}
+        </span>
+        <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button data-id="${user.id}" class="edit w-7 h-7 rounded-lg bg-white/5 hover:bg-indigo-500/20 text-white/40 hover:text-indigo-300 transition-all">✏️</button>
+          <button data-id="${user.id}" class="archive w-7 h-7 rounded-lg bg-white/5 hover:bg-red-500/20 text-white/40 hover:text-red-300 transition-all">×</button>
+        </div>`;
       this.userList.appendChild(li);
 
       const opt       = document.createElement("option");
@@ -209,25 +243,16 @@ class App {
       this.userSelect.appendChild(opt);
     });
 
-    // ✅ Utilisateurs archivés — affichés séparément avec option de restauration
     archivedUsers.forEach(user => {
-      const li = document.createElement("li");
-      li.dataset.li  = user.id;
-      li.style.opacity = "0.5";
-
-      const name = document.createElement("span");
-      name.textContent = `${user.name} (archivé)`;
-
-      const unarchBtn = document.createElement("button");
-      unarchBtn.textContent = "restaurer";
-      unarchBtn.className   = "unarchive";
-      unarchBtn.dataset.id  = user.id;
-
-      li.append(name, " ", unarchBtn);
+      const li         = document.createElement("li");
+      li.dataset.li    = user.id;
+      li.className     = "flex items-center justify-between rounded-xl px-3 py-2.5 border border-white/6 bg-white/[0.02] opacity-50";
+      li.innerHTML     = `
+        <span class="text-sm">${user.name} <em>(archivé)</em></span>
+        <button data-id="${user.id}" class="unarchive w-auto px-2 h-7 rounded-lg bg-white/5 hover:bg-indigo-500/20 text-white/40 hover:text-indigo-300 transition-all text-xs">restaurer</button>`;
       this.userList.appendChild(li);
     });
 
-    // ✅ FIX: tâches orphelines masquées — on ne montre que celles des users actifs
     const visibleTasks = this.tasks.filter(t => {
       const u = this.users.find(u => u.id === t.userId);
       return u && !u.archived;
@@ -236,24 +261,39 @@ class App {
     visibleTasks.forEach(task => {
       const user = this.users.find(u => u.id === task.userId);
       const li   = document.createElement("li");
-      if (task.completed) li.classList.add("completed");
-
-      const toggleBtn       = document.createElement("button");
-      toggleBtn.textContent = task.completed ? "↩" : "✔️";
-      toggleBtn.className   = "toggle";
-      toggleBtn.dataset.id  = task.id;
-
-      const deleteBtn       = document.createElement("button");
-      deleteBtn.textContent = "❌";
-      deleteBtn.className   = "delete";
-      deleteBtn.dataset.id  = task.id;
-
-      li.append(`${task.title} (${user ? user.name : "?"}) `, toggleBtn, " ", deleteBtn);
+      li.className = "flex items-center gap-3 rounded-xl px-3 py-3 border border-white/6 bg-white/[0.02] hover:bg-white/[0.04] transition-all group";
+      li.innerHTML = `
+        <button data-id="${task.id}" class="toggle shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all
+          ${task.completed ? "bg-purple-500 border-purple-500" : "border-white/20 hover:border-purple-400"}">
+          ${task.completed ? "✓" : ""}
+        </button>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium truncate ${task.completed ? "line-through opacity-40" : ""}">
+            ${task.title}
+          </p>
+          <p class="text-xs text-white/25 font-mono">${user ? user.name : "?"}</p>
+        </div>
+        <button data-id="${task.id}" class="delete opacity-0 group-hover:opacity-100 w-6 h-6 rounded-lg bg-white/5 hover:bg-red-500/20 text-white/30 hover:text-red-300 transition-all text-xs">×</button>`;
       this.taskList.appendChild(li);
     });
   }
 }
 
 // ─── START ──────────────────────────────────────────────────────────
-// ✅ FIX: DOMContentLoaded pour s'assurer que le DOM est prêt avant d'instancier
 document.addEventListener("DOMContentLoaded", () => new App());
+
+                                      //     *****          *****
+                                      //   *********      *********
+                                      //  ***********    ***********
+                                      // *************  *************
+                                      // ****************************
+                                      // ****************************
+                                      //  **************************
+                                      //   ************************
+                                      //    **********************
+                                      //     ********************
+                                      //       ****************
+                                      //         ************
+                                      //            ******
+                                      //              **
+                                      //                

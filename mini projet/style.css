@@ -1,0 +1,163 @@
+/* ─── VARIABLES PAR DÉFAUT (mode sombre) ────────────────────────── */
+body {
+  background-color: #0a0a0f;
+  color: rgba(191, 226, 238, 0.85);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* ─── MODE CLAIR ─────────────────────────────────────────────────── */
+/* ✅ FIX : la classe .light s'applique sur <body> via JS             */
+body.light {
+  background-color: #cec8d3;
+  color: rgb(0, 0, 0);
+
+}
+/* ─── CARDS SECTIONS ─────────────────────────────────────────────── */
+.section-card {
+  border-color: rgba(57, 82, 158, 0.182);
+  background-color: rgba(46, 56, 164, 0.2);
+}
+
+body.light .section-card {
+  border-color: rgb(0, 0, 0);
+  background-color: rgba(0, 0, 0, 0.437);
+}
+
+/* ─── MENU BOUTON ────────────────────────────────────────────────── */
+.menu-wrap {
+  position: relative;
+}
+
+.menu-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.menu-btn:hover {
+  background: rgba(255, 255, 255, 0.11);
+  color: rgb(39, 110, 241);
+}
+
+/* Icône hamburger */
+.hbg {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+  width: 14px;
+}
+.hbg span {
+  display: block;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.hbg.open span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+.hbg.open span:nth-child(2) { opacity: 0; }
+.hbg.open span:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+
+/* ─── DROPDOWN ───────────────────────────────────────────────────── */
+.dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #16161f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 6px;
+  min-width: 210px;
+  z-index: 100;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+.dropdown.open {
+  display: block;
+}
+
+body.light .dropdown {
+  background: #6a93b2;
+  border-color: rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.d-section {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.25);
+  padding: 8px 10px 4px;
+}
+body.light .d-section {
+  color: rgba(0, 0, 0, 0.3);
+}
+
+.d-sep {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 4px 0;
+}
+body.light .d-sep {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* ─── TOGGLE MODE CLAIR / SOMBRE ─────────────────────────────────── */
+.toggle-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+}
+
+#modeLabel {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+}
+body.light #modeLabel {
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.mode-switch {
+  width: 36px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  position: relative;
+  cursor: pointer;
+  border: none;
+  transition: duration 10px;
+  flex-shrink: 0;
+}
+.mode-switch.on {
+  background: #6366f1;
+}
+body.light .mode-switch {
+  background: rgba(0, 0, 0, 0.15);
+}
+body.light .mode-switch.on {
+  background: #3638c5;
+}
+
+.mode-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.mode-switch.on .mode-knob {
+  transform: translateX(20px);
+}
